@@ -16,11 +16,8 @@ try {
     appInstance = admin.apps[0];
   }
   
-  if (firebaseConfig.firestoreDatabaseId) {
-    db = getFirestore(appInstance, firebaseConfig.firestoreDatabaseId);
-  } else {
-    db = getFirestore(appInstance);
-  }
+  const databaseId = (firebaseConfig as any).firestoreDatabaseId || firebaseConfig.projectId;
+  db = getFirestore(appInstance, databaseId);
   isFirebaseActive = true;
   console.log("🔥 Firebase Admin SDK initialized successfully in firebaseDb.server.ts");
 } catch (error) {

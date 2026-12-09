@@ -22,7 +22,6 @@ const getClientFirebaseConfig = () => ({
   appId: import.meta.env.VITE_FIREBASE_APP_ID || firebaseConfig.appId || "",
   apiKey: import.meta.env.VITE_FIREBASE_API_KEY || firebaseConfig.apiKey || "",
   authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN || firebaseConfig.authDomain || "",
-  firestoreDatabaseId: import.meta.env.VITE_FIREBASE_FIRESTORE_DB_ID || firebaseConfig.firestoreDatabaseId || "ai-studio-69d2c6a9-87ac-49f2-9a68-5bd41ba9b16d",
   storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET || firebaseConfig.storageBucket || "",
   messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID || firebaseConfig.messagingSenderId || ""
 });
