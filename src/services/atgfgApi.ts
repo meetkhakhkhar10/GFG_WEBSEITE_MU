@@ -178,7 +178,12 @@ export const atgfgApi = {
     error?: string;
   }> {
     try {
-      const url = new URL(APPS_SCRIPT_URL);
+      let url: URL;
+      try {
+        url = new URL(APPS_SCRIPT_URL);
+      } catch {
+        url = new URL("https://script.google.com/macros/s/AKfycbwNoOZEt6heYNEFojQaHZMoRemC4OlfDNqhcGqRUXyDehfMAUm3kQXuNfoQi9pyqHNz7w/exec");
+      }
       url.searchParams.set("action", "getRegistrations");
       url.searchParams.set("_t", Date.now().toString());
       if (eventIdFilter && eventIdFilter !== "ALL") {

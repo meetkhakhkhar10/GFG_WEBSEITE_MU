@@ -21,7 +21,10 @@
 // Central API configuration constant
 // Google Apps Script Web App /exec URL.
 const DEFAULT_GAS_ID = ["AKfycbwNoOZEt6heYNEFojQaHZMoRemC4OlfDNqhcGqRUXyDehfMAUm", "3kQXuNfoQi9pyqHNz7w"].join("");
-export const GAS_WEB_APP_URL = import.meta.env.VITE_GOOGLE_APPS_SCRIPT_URL || `https://script.google.com/macros/s/${DEFAULT_GAS_ID}/exec`;
+const rawGasUrl = typeof import.meta !== "undefined" ? import.meta.env?.VITE_GOOGLE_APPS_SCRIPT_URL : "";
+export const GAS_WEB_APP_URL = (rawGasUrl && typeof rawGasUrl === "string" && rawGasUrl.startsWith("http") && !rawGasUrl.includes("YOUR_APPS_SCRIPT_DEPLOYMENT_ID"))
+  ? rawGasUrl
+  : `https://script.google.com/macros/s/${DEFAULT_GAS_ID}/exec`;
 export const APPS_SCRIPT_URL = GAS_WEB_APP_URL;
 export const DIRECT_GAS_URL = GAS_WEB_APP_URL;
 export const API_BASE_URL = GAS_WEB_APP_URL;
@@ -493,7 +496,12 @@ async function getGas(action: string, params: Record<string, string> = {}): Prom
 
   const fetchPromise = (async () => {
     try {
-      const urlObj = new URL(DIRECT_GAS_URL);
+      let urlObj: URL;
+      try {
+        urlObj = new URL(DIRECT_GAS_URL);
+      } catch {
+        urlObj = new URL(`https://script.google.com/macros/s/${DEFAULT_GAS_ID}/exec`);
+      }
       urlObj.searchParams.set("action", action);
       urlObj.searchParams.set("_t", Date.now().toString()); // Cache busting for real-time sheets sync
       for (const [k, v] of Object.entries(params)) {
@@ -558,7 +566,13 @@ async function getGas(action: string, params: Record<string, string> = {}): Prom
 async function postGas(payload: Record<string, any>): Promise<any> {
   try {
     invalidateGasCache();
-    const response = await fetch(DIRECT_GAS_URL, {
+    let targetUrl = DIRECT_GAS_URL;
+    try {
+      new URL(targetUrl);
+    } catch {
+      targetUrl = `https://script.google.com/macros/s/${DEFAULT_GAS_ID}/exec`;
+    }
+    const response = await fetch(targetUrl, {
       method: "POST",
       headers: { "Content-Type": "text/plain;charset=utf-8" },
       body: JSON.stringify(payload),
